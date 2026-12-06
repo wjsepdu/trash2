@@ -316,7 +316,7 @@
         <!-- 1순위 (MVP): 오늘의 배출 안내 카드 -->
         <section class="card" id="sec-today">
           <div class="card-top">
-            <span class="tag" id="dateBadge">확인 중</span>
+            <span class="tag" id="dayBadge">확인 중</span>
             <select id="daySelect" aria-label="기준 요일 선택">
               <option value="오늘">오늘 기준</option>
               <option value="월">월요일</option>
@@ -328,7 +328,7 @@
               <option value="일">일요일</option>
             </select>
           </div>
-          <h2 class="card-title" id="todayHeadline">오늘 배출 정보를 확인하는 중입니다</h2>
+          <h2 class="card-title" id="todayHeadline">배출 정보를 확인하는 중입니다</h2>
           <div id="emitList"></div>
         </section>
 
@@ -384,7 +384,7 @@
 
   <!-- 스마트폰 전용 하단 고정 탭 -->
   <nav class="mobile-nav" aria-label="빠른 이동">
-    <a href="#sec-today">📅 오늘 카드</a>
+    <a href="#sec-today">📅 요일 카드</a>
     <a href="#sec-search">🔍 품목·AI</a>
     <a href="#sec-alarm">🔔 알림 설정</a>
   </nav>
@@ -450,7 +450,7 @@
         if (!audioCtx) audioCtx = new AudioContextClass();
         if (audioCtx.state === "suspended") audioCtx.resume();
 
-        const notes = [523.25, 659.25, 783.99]; // 도(C5) - 미(E5) - 솔(G5)
+        const notes = [523.25, 659.25, 783.99];
         const now = audioCtx.currentTime;
 
         notes.forEach((freq, idx) => {
@@ -496,39 +496,30 @@
       }
     }
 
-    // 선택한 요일에 맞춰 이번 주(월~일) 실제 날짜 계산
-    function getTargetDateAndDay() {
+    // 날짜 없이 요일만 반환
+    function getTargetDayInfo() {
       const sel = document.getElementById("daySelect").value;
-      const now = new Date();
-      const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
+      const todayDay = DAYS[new Date().getDay()];
       if (sel === "오늘") {
-        return { dateObj: targetDate, day: DAYS[targetDate.getDay()], isToday: true };
+        return { day: todayDay, isToday: true, badgeText: `${GUNJA_CONFIG.dong} · 오늘 (${todayDay}요일)` };
       }
-
-      const todayMonIdx = (targetDate.getDay() + 6) % 7;
-      const selectedMonIdx = ORDERED_DAYS.indexOf(sel);
-      const diff = selectedMonIdx - todayMonIdx;
-      targetDate.setDate(targetDate.getDate() + diff);
-
-      return { dateObj: targetDate, day: sel, isToday: diff === 0 };
+      return { day: sel, isToday: false, badgeText: `${GUNJA_CONFIG.dong} · ${sel}요일` };
     }
 
     function getScheduleSnapshot() {
-      const { dateObj, day, isToday } = getTargetDateAndDay();
-      const dateText = `${dateObj.getMonth() + 1}월 ${dateObj.getDate()}일 (${day}요일)`;
+      const { day, isToday, badgeText } = getTargetDayInfo();
       const rows = GUNJA_CONFIG.categories.map((cat) => ({
         ...cat,
         canEmit: cat.days.includes(day),
         daysText: cat.days.join(", ")
       }));
-      return { day, dateText, isToday, rows };
+      return { day, isToday, badgeText, rows };
     }
 
     // 1순위 렌더링
     function renderTodayCard() {
-      const { day, dateText, isToday, rows } = getScheduleSnapshot();
-      document.getElementById("dateBadge").textContent = `${GUNJA_CONFIG.dong} · ${dateText}`;
+      const { day, isToday, badgeText, rows } = getScheduleSnapshot();
+      document.getElementById("dayBadge").textContent = badgeText;
 
       const okCount = rows.filter((r) => r.canEmit).length;
       const prefix = isToday ? "오늘은" : `${day}요일은`;
@@ -712,7 +703,6 @@
       localStorage.setItem(ALARM_STORAGE_KEY, JSON.stringify(cfg));
       updateAlarmStatusText(cfg);
 
-      // 사용자 클릭 시점에 오디오 컨텍스트 잠금 해제
       if (cfg.sound) {
         playNotificationSound();
       }
