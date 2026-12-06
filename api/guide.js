@@ -20,7 +20,7 @@ export default async function handler(req, res) {
       "원룸에 거주하는 대학생에게 한국어로 짧고 명확하게(3~5문장) 안내해 주세요. 지자체 세부 규정이나 실제 데이터 반영 여부가 불확실한 부분은 '확인 필요'로 안내하거나 관할 행정기관 확인을 권고해 주세요."
     ].join("\n");
 
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
     const response = await fetch(url, {
