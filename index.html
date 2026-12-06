@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>군자동 쓰레기 가이드</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+      --no-bg: #fee2e2;
+      --no-fg: #991b1b;
+      --warn-bg: #fef3c7;
+      --warn-fg: #92400e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 18px; display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 460px; }
+
+    header { text-align: center; margin-bottom: 14px; }
+    header h1 { font-size: 1.45rem; font-weight: 800; color: var(--primary); }
+    header p { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+    .alert-banner {
+      display: none;
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .alert-banner.show { display: flex; }
+    .alert-banner button {
+      background: var(--warn-fg);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .tag {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .card-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 12px; }
+    .sub-heading { font-size: 0.98rem; font-weight: 800; margin-bottom: 10px; }
+
+    select, input[type="text"], input[type="time"] {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: #fff;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* 1순위: 오늘의 배출 안내 카드 */
+    .emit-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .emit-name { font-weight: 700; font-size: 0.94rem; }
+    .emit-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge.no { background: var(--no-bg); color: var(--no-fg); }
+
+    /* 2순위: 품목 빠른 검색 */
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+    .chip {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .item-result {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      margin-bottom: 10px;
+    }
+    .item-result-title { font-weight: 700; font-size: 0.92rem; }
+    .item-result-desc { font-size: 0.82rem; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+
+    .ai-box {
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      white-space: pre-line;
+      margin-top: 10px;
+    }
+
+    /* 3순위: 배출 알림 설정 */
+    .alarm-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .day-checks { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .day-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .status-note { font-size: 0.78rem; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>군자동 쓰레기 가이드</h1>
+      <p>오늘 배출 카드 · 품목 검색 · 배출 알림</p>
+    </header>
+
+    <div class="alert-banner" id="alertBanner">
+      <span id="alertBannerText">배출 알림 시각입니다!</span>
+      <button type="button" id="dismissBannerBtn">닫기</button>
+    </div>
+
+    <!-- 1순위 (MVP): 오늘의 배출 안내 카드 -->
+    <section class="card">
+      <div class="card-top">
+        <span class="tag" id="dateBadge">확인 중</span>
+        <select id="daySelect" aria-label="기준 요일 선택">
+          <option value="오늘">오늘 기준</option>
+          <option value="월">월요일</option>
+          <option value="화">화요일</option>
+          <option value="수">수요일</option>
+          <option value="목">목요일</option>
+          <option value="금">금요일</option>
+          <option value="토">토요일</option>
+          <option value="일">일요일</option>
+        </select>
+      </div>
+      <h2 class="card-title" id="todayHeadline">오늘 배출 정보를 확인하는 중입니다</h2>
+      <div id="emitList"></div>
+    </section>
+
+    <!-- 2순위: 헷갈리는 품목 빠른 검색 + Gemini 안내 -->
+    <section class="card">
+      <span class="tag">품목 빠른 검색</span>
+      <h2 class="sub-heading" style="margin-top: 8px;">헷갈리는 쓰레기 검색</h2>
+      <input type="text" id="searchInput" style="width: 100%;" placeholder="예: 배달용기, 치킨 뼈, 스티로폼, 건전지" />
+      <div class="chip-list" id="quickChips"></div>
+      <div id="searchResults"></div>
+
+      <div style="display: flex; gap: 8px; margin-top: 8px;">
+        <input type="text" id="aiQuestionInput" style="flex: 1;" placeholder="목록에 없으면 Gemini에게 바로 질문해 보세요" />
+        <button type="button" class="btn" id="askAiBtn">AI 질문</button>
+      </div>
+      <div class="ai-box" id="aiAnswerBox">
+        품목을 검색하거나 질문을 입력하면 오늘 군자동 배출 기준에 맞춘 안내를 보여줍니다.
+      </div>
+    </section>
+
+    <!-- 3순위: 배출 알림 설정 -->
+    <section class="card">
+      <span class="tag">배출 알림 설정</span>
+      <h2 class="sub-heading" style="margin-top: 8px;">내 배출 알림 맞추기</h2>
+
+      <div class="alarm-row">
+        <label style="font-size: 0.88rem; font-weight: 700;">
+          <input type="checkbox" id="alarmEnabled" /> 알림 사용
+        </label>
+        <input type="time" id="alarmTime" value="17:30" />
+      </div>
+
+      <div class="day-checks" id="alarmDaysContainer"></div>
+
+      <div style="display: flex; gap: 8px;">
+        <button type="button" class="btn" style="flex: 1;" id="saveAlarmBtn">알림 설정 저장</button>
+        <button type="button" class="btn secondary" id="testAlarmBtn">알림 테스트</button>
+      </div>
+      <p class="status-note" id="alarmStatus">
+        알림 설정은 브라우저에 저장되며, 페이지가 열려 있을 때 지정 요일·시각에 맞춰 알림을 띄웁니다.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
+    const ORDERED_DAYS = ["월", "화", "수", "목", "금", "토", "일"];
+    const ALARM_STORAGE_KEY = "gunja_trash_alarm_v1";
+
+    // 공공데이터 CSV 확인 후 군자동 실제 값으로 교체하세요 (현재 예시 값)
+    const GUNJA_CONFIG = {
+      dong: "군자동",
+      timeRange: "18:00 ~ 24:00",
+      categories: [
+        { key: "general", name: "일반 생활쓰레기", days: ["일", "화", "목"], note: "종량제 봉투 사용" },
+        { key: "food", name: "음식물 쓰레기", days: ["일", "화", "목"], note: "물기 제거 후 전용용기·봉투" },
+        { key: "recycle", name: "재활용품", days: ["일", "화", "목"], note: "비우고 헹군 뒤 분리 배출" }
+      ]
+    };
+
+    const QUICK_ITEMS = [
+      {
+        name: "배달용기(플라스틱)",
+        category: "재활용품",
+        guide: "음식물 기름기와 양념을 물로 헹군 뒤 플라스틱류로 배출하세요. 세척이 어려운 심한 오염물은 종량제 봉투에 버립니다."
+      },
+      {
+        name: "치킨 뼈·조개껍데기",
+        category: "일반 생활쓰레기",
+        guide: "단단한 뼈나 패류 껍데기는 음식물 쓰레기가 아니라 일반 생활쓰레기(종량제 봉투)로 배출해야 합니다."
+      },
+      {
+        name: "택배박스·테이프",
+        category: "재활용품",
+        guide: "택배 송장 스티커와 박스에 붙은 테이프·이물질을 제거한 뒤 접어서 종이류로 배출하세요."
+      },
+      {
+        name: "스티로폼 상자",
+        category: "재활용품",
+        guide: "테이프와 이물질을 떼어낸 뒤 흰색 스티로폼 위주로 배출하세요. 이물질이 묻었거나 색깔·코팅이 심하면 확인이 필요합니다."
+      },
+      {
+        name: "폐건전지·형광등",
+        category: "재활용품",
+        guide: "일반 종량제 봉투에 섞어 버리지 말고 전용 수거함이나 지정 배출함에 따로 모아 배출하세요."
+      },
+      {
+        name: "과일 껍질·채소 손질물",
+        category: "음식물 쓰레기",
+        guide: "수분을 최대한 줄인 뒤 음식물 쓰레기로 배출하세요. 단, 딱딱한 씨앗이나 껍질은 품목별 기준을 확인해야 합니다."
+      }
+    ];
+
+    let lastTriggeredMinuteKey = "";
+
+    function getActiveDay() {
+      const sel = document.getElementById("daySelect").value;
+      if (sel !== "오늘") return sel;
+      return DAYS[new Date().getDay()];
+    }
+
+    function getScheduleSnapshot() {
+      const day = getActiveDay();
+      const now = new Date();
+      const dateText = `${now.getMonth() + 1}월 ${now.getDate()}일 (${day}요일)`;
+      const rows = GUNJA_CONFIG.categories.map((cat) => ({
+        ...cat,
+        canEmit: cat.days.includes(day),
+        daysText: cat.days.join(", ")
+      }));
+      return { day, dateText, rows };
+    }
+
+    // 1순위 렌더링
+    function renderTodayCard() {
+      const { dateText, rows } = getScheduleSnapshot();
+      document.getElementById("dateBadge").textContent = `${GUNJA_CONFIG.dong} · ${dateText}`;
+
+      const okCount = rows.filter((r) => r.canEmit).length;
+      document.getElementById("todayHeadline").textContent =
+        okCount > 0 ? `오늘은 ${okCount}개 품목 배출 가능` : "오늘은 배출일이 아닙니다";
+
+      document.getElementById("emitList").innerHTML = rows
+        .map(
+          (r) => `
+          <div class="emit-row">
+            <div>
+              <div class="emit-name">${r.name}</div>
+              <div class="emit-meta">요일: ${r.daysText} · 시간: ${GUNJA_CONFIG.timeRange} · ${r.note}</div>
+            </div>
+            <span class="badge ${r.canEmit ? "ok" : "no"}">${r.canEmit ? "배출 가능" : "배출 불가"}</span>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    // 2순위 렌더링
+    function renderQuickChips() {
+      const container = document.getElementById("quickChips");
+      container.innerHTML = QUICK_ITEMS.map(
+        (item) => `<button type="button" class="chip" data-chip="${item.name}">${item.name}</button>`
+      ).join("");
+
+      container.querySelectorAll(".chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const input = document.getElementById("searchInput");
+          input.value = btn.dataset.chip;
+          renderSearchResults();
+        });
+      });
+    }
+
+    function renderSearchResults() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const { rows } = getScheduleSnapshot();
+      const container = document.getElementById("searchResults");
+
+      const matches = query
+        ? QUICK_ITEMS.filter(
+            (i) => i.name.toLowerCase().includes(query) || i.category.toLowerCase().includes(query) || i.guide.toLowerCase().includes(query)
+          )
+        : QUICK_ITEMS.slice(0, 3);
+
+      if (matches.length === 0) {
+        container.innerHTML = `
+          <div class="item-result">
+            <div class="item-result-title">"${document.getElementById("searchInput").value.trim()}" 검색 결과가 없어요</div>
+            <div class="item-result-desc">아래 'AI 질문' 입력창에 품목을 넣고 버튼을 눌러 Gemini 안내를 받아보세요.</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = matches
+        .map((item) => {
+          const matchedCat = rows.find((r) => r.name === item.category);
+          const statusLabel = matchedCat ? (matchedCat.canEmit ? "오늘 배출 가능" : "오늘 배출 불가") : "기준 확인";
+          const badgeClass = matchedCat ? (matchedCat.canEmit ? "ok" : "no") : "ok";
+          return `
+            <div class="item-result">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span class="item-result-title">${item.name} → ${item.category}</span>
+                <span class="badge ${badgeClass}">${statusLabel}</span>
+              </div>
+              <div class="item-result-desc">${item.guide}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    async function handleAskAi() {
+      const btn = document.getElementById("askAiBtn");
+      const box = document.getElementById("aiAnswerBox");
+      const searchText = document.getElementById("searchInput").value.trim();
+      const questionInput = document.getElementById("aiQuestionInput");
+      const question = questionInput.value.trim() || (searchText ? `"${searchText}" 분리배출 방법과 오늘 배출 가능 여부를 알려줘.` : "오늘 자취생 쓰레기 배출 주의사항을 3줄로 알려줘.");
+
+      const { day, rows } = getScheduleSnapshot();
+
+      btn.disabled = true;
+      box.textContent = "Gemini가 답변을 정리하고 있어요...";
+
+      try {
+        const res = await fetch("/api/guide", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            dong: GUNJA_CONFIG.dong,
+            day,
+            timeRange: GUNJA_CONFIG.timeRange,
+            schedule: rows.map((r) => `${r.name}(${r.daysText}, ${r.canEmit ? "가능" : "불가"})`),
+            question
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "AI 요청에 실패했습니다.");
+        box.textContent = data.answer || "답변을 받지 못했습니다.";
+      } catch (err) {
+        box.textContent = `안내 오류: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // 3순위: 배출 알림 설정
+    function renderAlarmDayCheckboxes(selectedDays) {
+      const container = document.getElementById("alarmDaysContainer");
+      container.innerHTML = ORDERED_DAYS.map((d) => {
+        const checked = selectedDays.includes(d) ? "checked" : "";
+        return `
+          <label class="day-pill">
+            <input type="checkbox" class="alarm-day-cb" value="${d}" ${checked} />
+            <span>${d}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function loadAlarmSettings() {
+      const fallback = { enabled: false, time: "17:30", days: ["일", "화", "목"] };
+      try {
+        const raw = localStorage.getItem(ALARM_STORAGE_KEY);
+        const parsed = raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
+        document.getElementById("alarmEnabled").checked = Boolean(parsed.enabled);
+        document.getElementById("alarmTime").value = parsed.time || "17:30";
+        renderAlarmDayCheckboxes(Array.isArray(parsed.days) ? parsed.days : fallback.days);
+        updateAlarmStatusText(parsed);
+      } catch {
+        renderAlarmDayCheckboxes(fallback.days);
+      }
+    }
+
+    function getCurrentAlarmForm() {
+      const enabled = document.getElementById("alarmEnabled").checked;
+      const time = document.getElementById("alarmTime").value || "17:30";
+      const days = Array.from(document.querySelectorAll(".alarm-day-cb:checked")).map((cb) => cb.value);
+      return { enabled, time, days };
+    }
+
+    function updateAlarmStatusText(cfg) {
+      const el = document.getElementById("alarmStatus");
+      if (!cfg.enabled) {
+        el.textContent = "현재 알림이 꺼져 있습니다. 체크 후 저장하면 설정한 시각에 알려드립니다.";
+        return;
+      }
+      const daysLabel = cfg.days.length > 0 ? cfg.days.join(", ") : "선택 안 됨";
+      el.textContent = `알림 켜짐 · 요일: ${daysLabel} · 시각: ${cfg.time} (페이지 접속 중일 때 작동)`;
+    }
+
+    function showInPageAlert(message) {
+      const banner = document.getElementById("alertBanner");
+      document.getElementById("alertBannerText").textContent = message;
+      banner.classList.add("show");
+    }
+
+    async function triggerAlarmNotification(message) {
+      showInPageAlert(message);
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("군자동 쓰레기 가이드", { body: message });
+      }
+    }
+
+    async function saveAlarmSettings() {
+      const cfg = getCurrentAlarmForm();
+      localStorage.setItem(ALARM_STORAGE_KEY, JSON.stringify(cfg));
+      updateAlarmStatusText(cfg);
+
+      if (cfg.enabled && "Notification" in window && Notification.permission === "default") {
+        await Notification.requestPermission();
+      }
+      alert("배출 알림 설정이 저장되었습니다.");
+    }
+
+    function checkAlarmSchedule() {
+      const raw = localStorage.getItem(ALARM_STORAGE_KEY);
+      if (!raw) return;
+      const cfg = JSON.parse(raw);
+      if (!cfg.enabled || !Array.isArray(cfg.days) || cfg.days.length === 0) return;
+
+      const now = new Date();
+      const todayDay = DAYS[now.getDay()];
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const nowHm = `${hh}:${mm}`;
+      const minuteKey = `${now.toDateString()}_${nowHm}`;
+
+      if (cfg.days.includes(todayDay) && cfg.time === nowHm && lastTriggeredMinuteKey !== minuteKey) {
+        lastTriggeredMinuteKey = minuteKey;
+        triggerAlarmNotification(`${GUNJA_CONFIG.dong} 쓰레기 배출 알림(${nowHm})입니다! 오늘 배출 품목과 시간을 확인해 보세요.`);
+      }
+    }
+
+    // 이벤트 연결 및 초기 실행
+    document.getElementById("daySelect").addEventListener("change", () => {
+      renderTodayCard();
+      renderSearchResults();
+    });
+    document.getElementById("searchInput").addEventListener("input", renderSearchResults);
+    document.getElementById("askAiBtn").addEventListener("click", handleAskAi);
+    document.getElementById("saveAlarmBtn").addEventListener("click", saveAlarmSettings);
+    document.getElementById("testAlarmBtn").addEventListener("click", () => {
+      triggerAlarmNotification("테스트 알림: 오늘 군자동 배출 시간과 분리배출 기준을 확인해 보세요!");
+    });
+    document.getElementById("dismissBannerBtn").addEventListener("click", () => {
+      document.getElementById("alertBanner").classList.remove("show");
+    });
+
+    renderTodayCard();
+    renderQuickChips();
+    renderSearchResults();
+    loadAlarmSettings();
+    setInterval(checkAlarmSchedule, 20000);
+  </script>
+</body>
+</html>
