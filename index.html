@@ -6,9 +6,11 @@
   <title>군자동 쓰레기 가이드</title>
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --primary: #1d4ed8;
+      --sub-card: #f8fafc;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
       --primary-soft: #eff6ff;
       --text: #0f172a;
       --muted: #64748b;
@@ -19,23 +21,77 @@
       --no-fg: #991b1b;
       --warn-bg: #fef3c7;
       --warn-fg: #92400e;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
     }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #1e293b;
+      --sub-card: #0f172a;
+      --primary: #60a5fa;
+      --primary-hover: #3b82f6;
+      --primary-soft: rgba(96, 165, 250, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --ok-bg: rgba(34, 197, 94, 0.2);
+      --ok-fg: #86efac;
+      --no-bg: rgba(239, 68, 68, 0.2);
+      --no-fg: #fca5a5;
+      --warn-bg: rgba(245, 158, 11, 0.2);
+      --warn-fg: #fcd34d;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 18px; display: flex; justify-content: center; }
-    .app { width: 100%; max-width: 460px; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.2s ease, color 0.2s ease;
+      padding: 16px 16px 84px;
+    }
 
-    header { text-align: center; margin-bottom: 14px; }
-    header h1 { font-size: 1.45rem; font-weight: 800; color: var(--primary); }
-    header p { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+    }
 
+    /* 상단 헤더 (모바일 기본) */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 4px 2px;
+    }
+    .brand h1 { font-size: 1.3rem; font-weight: 800; color: var(--primary); }
+    .brand p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    .theme-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: var(--shadow);
+    }
+
+    /* 알림 배너 */
     .alert-banner {
       display: none;
       background: var(--warn-bg);
       color: var(--warn-fg);
-      border: 1px solid #fcd34d;
-      border-radius: 12px;
+      border: 1px solid currentColor;
+      border-radius: 14px;
       padding: 12px 14px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       font-size: 0.88rem;
       font-weight: 700;
       align-items: center;
@@ -44,24 +100,43 @@
     }
     .alert-banner.show { display: flex; }
     .alert-banner button {
-      background: var(--warn-fg);
-      color: #fff;
+      background: var(--text);
+      color: var(--card);
       border: none;
       border-radius: 8px;
       padding: 6px 10px;
       font-size: 0.78rem;
+      font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* 모바일 1단 그리드 */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+      box-shadow: var(--shadow);
     }
-    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
     .tag {
       display: inline-block;
       background: var(--primary-soft);
@@ -72,7 +147,7 @@
       border-radius: 999px;
     }
     .card-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 12px; }
-    .sub-heading { font-size: 0.98rem; font-weight: 800; margin-bottom: 10px; }
+    .sub-heading { font-size: 1rem; font-weight: 800; margin: 8px 0 10px; }
 
     select, input[type="text"], input[type="time"] {
       border: 1px solid var(--border);
@@ -80,11 +155,11 @@
       padding: 9px 11px;
       font-size: 0.88rem;
       color: var(--text);
-      background: #fff;
+      background: var(--sub-card);
     }
     .btn {
       background: var(--primary);
-      color: #fff;
+      color: #ffffff;
       border: none;
       border-radius: 10px;
       padding: 10px 14px;
@@ -92,25 +167,28 @@
       font-weight: 700;
       cursor: pointer;
     }
+    [data-theme="dark"] .btn { color: #0b1120; }
     .btn.secondary {
-      background: #e2e8f0;
+      background: var(--sub-card);
       color: var(--text);
+      border: 1px solid var(--border);
     }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* 1순위: 오늘의 배출 안내 카드 */
+    /* 1순위: 배출 카드 */
     .emit-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      background: #f8fafc;
+      background: var(--sub-card);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 8px;
     }
     .emit-name { font-weight: 700; font-size: 0.94rem; }
-    .emit-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .emit-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
     .badge {
       font-size: 0.76rem;
       font-weight: 700;
@@ -121,10 +199,10 @@
     .badge.ok { background: var(--ok-bg); color: var(--ok-fg); }
     .badge.no { background: var(--no-bg); color: var(--no-fg); }
 
-    /* 2순위: 품목 빠른 검색 */
+    /* 2순위: 검색 + AI */
     .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
     .chip {
-      background: #f1f5f9;
+      background: var(--sub-card);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 5px 10px;
@@ -136,14 +214,14 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
-      background: #f8fafc;
+      background: var(--sub-card);
       margin-bottom: 10px;
     }
     .item-result-title { font-weight: 700; font-size: 0.92rem; }
     .item-result-desc { font-size: 0.82rem; color: var(--muted); margin-top: 4px; line-height: 1.45; }
 
     .ai-box {
-      background: #f8fafc;
+      background: var(--sub-card);
       border-left: 3px solid var(--primary);
       border-radius: 8px;
       padding: 11px 12px;
@@ -153,99 +231,169 @@
       margin-top: 10px;
     }
 
-    /* 3순위: 배출 알림 설정 */
+    /* 3순위: 알림 설정 */
     .alarm-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
     .day-checks { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
     .day-pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: #f8fafc;
+      background: var(--sub-card);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 6px 9px;
       font-size: 0.8rem;
       cursor: pointer;
     }
-    .status-note { font-size: 0.78rem; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+    .status-note { font-size: 0.78rem; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+
+    /* 모바일 전용 하단 빠른 이동 내비게이션 */
+    .mobile-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 8px;
+      z-index: 50;
+    }
+    .mobile-nav a {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--sub-card);
+    }
+
+    /* PC 전용 UI (820px 이상): 넓은 2단 대시보드 + 하단 모바일 바 숨김 */
+    @media (min-width: 820px) {
+      body { padding: 28px 24px 40px; }
+      .container { max-width: 1040px; }
+      header {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 16px 22px;
+        box-shadow: var(--shadow);
+        margin-bottom: 20px;
+      }
+      .brand h1 { font-size: 1.55rem; }
+      .brand p { font-size: 0.88rem; }
+      .dashboard-grid {
+        grid-template-columns: 1fr 1.15fr;
+        gap: 20px;
+        align-items: start;
+      }
+      .col-stack { gap: 20px; }
+      .card { padding: 22px; }
+      .mobile-nav { display: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="container">
     <header>
-      <h1>군자동 쓰레기 가이드</h1>
-      <p>오늘 배출 카드 · 품목 검색 · 배출 알림</p>
+      <div class="brand">
+        <h1>군자동 쓰레기 가이드</h1>
+        <p>원룸 자취생을 위한 배출 카드 · 품목 검색 · 알림</p>
+      </div>
+      <button type="button" class="theme-btn" id="themeToggleBtn">🌙 다크 모드</button>
     </header>
 
     <div class="alert-banner" id="alertBanner">
       <span id="alertBannerText">배출 알림 시각입니다!</span>
-      <button type="button" id="dismissBannerBtn">닫기</button>
+      <button type="button" id="dismissBannerBtn">확인</button>
     </div>
 
-    <!-- 1순위 (MVP): 오늘의 배출 안내 카드 -->
-    <section class="card">
-      <div class="card-top">
-        <span class="tag" id="dateBadge">확인 중</span>
-        <select id="daySelect" aria-label="기준 요일 선택">
-          <option value="오늘">오늘 기준</option>
-          <option value="월">월요일</option>
-          <option value="화">화요일</option>
-          <option value="수">수요일</option>
-          <option value="목">목요일</option>
-          <option value="금">금요일</option>
-          <option value="토">토요일</option>
-          <option value="일">일요일</option>
-        </select>
+    <main class="dashboard-grid">
+      <!-- 왼쪽 컬럼 (PC) / 상단 섹션 (모바일): 1순위 카드 + 3순위 알림 -->
+      <div class="col-stack">
+        <!-- 1순위 (MVP): 오늘의 배출 안내 카드 -->
+        <section class="card" id="sec-today">
+          <div class="card-top">
+            <span class="tag" id="dateBadge">확인 중</span>
+            <select id="daySelect" aria-label="기준 요일 선택">
+              <option value="오늘">오늘 기준</option>
+              <option value="월">월요일</option>
+              <option value="화">화요일</option>
+              <option value="수">수요일</option>
+              <option value="목">목요일</option>
+              <option value="금">금요일</option>
+              <option value="토">토요일</option>
+              <option value="일">일요일</option>
+            </select>
+          </div>
+          <h2 class="card-title" id="todayHeadline">오늘 배출 정보를 확인하는 중입니다</h2>
+          <div id="emitList"></div>
+        </section>
+
+        <!-- 3순위: 배출 알림 설정 (소리 알림 포함) -->
+        <section class="card" id="sec-alarm">
+          <span class="tag">배출 알림 설정</span>
+          <h2 class="sub-heading">내 배출 알림 맞추기 (소리 지원)</h2>
+
+          <div class="alarm-row">
+            <label style="font-size: 0.88rem; font-weight: 700; display: flex; align-items: center; gap: 6px;">
+              <input type="checkbox" id="alarmEnabled" /> 알림 사용
+            </label>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <label style="font-size: 0.82rem; color: var(--muted); display: flex; align-items: center; gap: 4px;">
+                <input type="checkbox" id="alarmSoundEnabled" checked /> 소리
+              </label>
+              <input type="time" id="alarmTime" value="17:30" />
+            </div>
+          </div>
+
+          <div class="day-checks" id="alarmDaysContainer"></div>
+
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn" style="flex: 1;" id="saveAlarmBtn">알림 설정 저장</button>
+            <button type="button" class="btn secondary" id="testAlarmBtn">🔊 알림·소리 테스트</button>
+          </div>
+          <p class="status-note" id="alarmStatus">
+            알림 설정은 브라우저에 저장되며, 페이지가 열려 있을 때 지정 요일·시각에 소리와 배너로 알려드립니다.
+          </p>
+        </section>
       </div>
-      <h2 class="card-title" id="todayHeadline">오늘 배출 정보를 확인하는 중입니다</h2>
-      <div id="emitList"></div>
-    </section>
 
-    <!-- 2순위: 헷갈리는 품목 빠른 검색 + Gemini 안내 -->
-    <section class="card">
-      <span class="tag">품목 빠른 검색</span>
-      <h2 class="sub-heading" style="margin-top: 8px;">헷갈리는 쓰레기 검색</h2>
-      <input type="text" id="searchInput" style="width: 100%;" placeholder="예: 배달용기, 치킨 뼈, 스티로폼, 건전지" />
-      <div class="chip-list" id="quickChips"></div>
-      <div id="searchResults"></div>
+      <!-- 오른쪽 컬럼 (PC) / 하단 섹션 (모바일): 2순위 품목 빠른 검색 + Gemini AI -->
+      <div class="col-stack">
+        <section class="card" id="sec-search">
+          <span class="tag">품목 빠른 검색</span>
+          <h2 class="sub-heading">헷갈리는 쓰레기 검색 & AI 질문</h2>
+          <input type="text" id="searchInput" style="width: 100%;" placeholder="예: 배달용기, 치킨 뼈, 스티로폼, 건전지" />
+          <div class="chip-list" id="quickChips"></div>
+          <div id="searchResults"></div>
 
-      <div style="display: flex; gap: 8px; margin-top: 8px;">
-        <input type="text" id="aiQuestionInput" style="flex: 1;" placeholder="목록에 없으면 Gemini에게 바로 질문해 보세요" />
-        <button type="button" class="btn" id="askAiBtn">AI 질문</button>
+          <div style="display: flex; gap: 8px; margin-top: 10px;">
+            <input type="text" id="aiQuestionInput" style="flex: 1;" placeholder="목록에 없으면 Gemini에게 질문해 보세요" />
+            <button type="button" class="btn" id="askAiBtn">AI 질문</button>
+          </div>
+          <div class="ai-box" id="aiAnswerBox">
+            품목을 검색하거나 질문을 입력하면 선택한 요일의 군자동 배출 기준에 맞춘 안내를 보여줍니다.
+          </div>
+        </section>
       </div>
-      <div class="ai-box" id="aiAnswerBox">
-        품목을 검색하거나 질문을 입력하면 선택한 요일의 군자동 배출 기준에 맞춘 안내를 보여줍니다.
-      </div>
-    </section>
-
-    <!-- 3순위: 배출 알림 설정 -->
-    <section class="card">
-      <span class="tag">배출 알림 설정</span>
-      <h2 class="sub-heading" style="margin-top: 8px;">내 배출 알림 맞추기</h2>
-
-      <div class="alarm-row">
-        <label style="font-size: 0.88rem; font-weight: 700;">
-          <input type="checkbox" id="alarmEnabled" /> 알림 사용
-        </label>
-        <input type="time" id="alarmTime" value="17:30" />
-      </div>
-
-      <div class="day-checks" id="alarmDaysContainer"></div>
-
-      <div style="display: flex; gap: 8px;">
-        <button type="button" class="btn" style="flex: 1;" id="saveAlarmBtn">알림 설정 저장</button>
-        <button type="button" class="btn secondary" id="testAlarmBtn">알림 테스트</button>
-      </div>
-      <p class="status-note" id="alarmStatus">
-        알림 설정은 브라우저에 저장되며, 페이지가 열려 있을 때 지정 요일·시각에 맞춰 알림을 띄웁니다.
-      </p>
-    </section>
+    </main>
   </div>
+
+  <!-- 스마트폰 전용 하단 고정 탭 -->
+  <nav class="mobile-nav" aria-label="빠른 이동">
+    <a href="#sec-today">📅 오늘 카드</a>
+    <a href="#sec-search">🔍 품목·AI</a>
+    <a href="#sec-alarm">🔔 알림 설정</a>
+  </nav>
 
   <script>
     const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
     const ORDERED_DAYS = ["월", "화", "수", "목", "금", "토", "일"];
-    const ALARM_STORAGE_KEY = "gunja_trash_alarm_v1";
+    const ALARM_STORAGE_KEY = "gunja_trash_alarm_v2";
+    const THEME_STORAGE_KEY = "gunja_trash_theme_v1";
 
     // 공공데이터 CSV 확인 후 군자동 실제 값으로 교체하세요 (현재 예시 값)
     const GUNJA_CONFIG = {
@@ -292,6 +440,61 @@
     ];
 
     let lastTriggeredMinuteKey = "";
+    let audioCtx = null;
+
+    // Web Audio API를 이용한 알림음(3음계 차임벨) 생성
+    function playNotificationSound() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const notes = [523.25, 659.25, 783.99]; // 도(C5) - 미(E5) - 솔(G5)
+        const now = audioCtx.currentTime;
+
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.16 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.35);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.36);
+        });
+      } catch (e) {
+        console.warn("알림음 재생 제한:", e);
+      }
+    }
+
+    // 다크 모드 초기화 및 토글
+    function applyTheme(theme) {
+      const btn = document.getElementById("themeToggleBtn");
+      if (theme === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        btn.textContent = "☀️ 라이트 모드";
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        btn.textContent = "🌙 다크 모드";
+      }
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === "dark" || saved === "light") {
+        applyTheme(saved);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+      }
+    }
 
     // 선택한 요일에 맞춰 이번 주(월~일) 실제 날짜 계산
     function getTargetDateAndDay() {
@@ -303,7 +506,6 @@
         return { dateObj: targetDate, day: DAYS[targetDate.getDay()], isToday: true };
       }
 
-      // 월(0) ~ 일(6) 인덱스로 변환해 이번 주 월요일 기준 날짜 계산
       const todayMonIdx = (targetDate.getDay() + 6) % 7;
       const selectedMonIdx = ORDERED_DAYS.indexOf(sel);
       const diff = selectedMonIdx - todayMonIdx;
@@ -456,11 +658,12 @@
     }
 
     function loadAlarmSettings() {
-      const fallback = { enabled: false, time: "17:30", days: ["일", "화", "목"] };
+      const fallback = { enabled: false, sound: true, time: "17:30", days: ["일", "화", "목"] };
       try {
         const raw = localStorage.getItem(ALARM_STORAGE_KEY);
         const parsed = raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
         document.getElementById("alarmEnabled").checked = Boolean(parsed.enabled);
+        document.getElementById("alarmSoundEnabled").checked = parsed.sound !== false;
         document.getElementById("alarmTime").value = parsed.time || "17:30";
         renderAlarmDayCheckboxes(Array.isArray(parsed.days) ? parsed.days : fallback.days);
         updateAlarmStatusText(parsed);
@@ -471,9 +674,10 @@
 
     function getCurrentAlarmForm() {
       const enabled = document.getElementById("alarmEnabled").checked;
+      const sound = document.getElementById("alarmSoundEnabled").checked;
       const time = document.getElementById("alarmTime").value || "17:30";
       const days = Array.from(document.querySelectorAll(".alarm-day-cb:checked")).map((cb) => cb.value);
-      return { enabled, time, days };
+      return { enabled, sound, time, days };
     }
 
     function updateAlarmStatusText(cfg) {
@@ -483,7 +687,8 @@
         return;
       }
       const daysLabel = cfg.days.length > 0 ? cfg.days.join(", ") : "선택 안 됨";
-      el.textContent = `알림 켜짐 · 요일: ${daysLabel} · 시각: ${cfg.time} (페이지 접속 중일 때 작동)`;
+      const soundLabel = cfg.sound ? "소리 켜짐" : "무음";
+      el.textContent = `알림 켜짐 (${soundLabel}) · 요일: ${daysLabel} · 시각: ${cfg.time} (페이지 접속 중일 때 작동)`;
     }
 
     function showInPageAlert(message) {
@@ -492,8 +697,11 @@
       banner.classList.add("show");
     }
 
-    async function triggerAlarmNotification(message) {
+    async function triggerAlarmNotification(message, withSound = true) {
       showInPageAlert(message);
+      if (withSound) {
+        playNotificationSound();
+      }
       if ("Notification" in window && Notification.permission === "granted") {
         new Notification("군자동 쓰레기 가이드", { body: message });
       }
@@ -503,6 +711,11 @@
       const cfg = getCurrentAlarmForm();
       localStorage.setItem(ALARM_STORAGE_KEY, JSON.stringify(cfg));
       updateAlarmStatusText(cfg);
+
+      // 사용자 클릭 시점에 오디오 컨텍스트 잠금 해제
+      if (cfg.sound) {
+        playNotificationSound();
+      }
 
       if (cfg.enabled && "Notification" in window && Notification.permission === "default") {
         await Notification.requestPermission();
@@ -525,11 +738,18 @@
 
       if (cfg.days.includes(todayDay) && cfg.time === nowHm && lastTriggeredMinuteKey !== minuteKey) {
         lastTriggeredMinuteKey = minuteKey;
-        triggerAlarmNotification(`${GUNJA_CONFIG.dong} 쓰레기 배출 알림(${nowHm})입니다! 오늘 배출 품목과 시간을 확인해 보세요.`);
+        triggerAlarmNotification(
+          `${GUNJA_CONFIG.dong} 쓰레기 배출 알림(${nowHm})입니다! 오늘 배출 품목과 시간을 확인해 보세요.`,
+          cfg.sound !== false
+        );
       }
     }
 
-    // 이벤트 연결 및 초기 실행
+    // 이벤트 연결
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      applyTheme(isDark ? "light" : "dark");
+    });
     document.getElementById("daySelect").addEventListener("change", () => {
       renderTodayCard();
       renderSearchResults();
@@ -538,17 +758,19 @@
     document.getElementById("askAiBtn").addEventListener("click", handleAskAi);
     document.getElementById("saveAlarmBtn").addEventListener("click", saveAlarmSettings);
     document.getElementById("testAlarmBtn").addEventListener("click", () => {
-      triggerAlarmNotification("테스트 알림: 오늘 군자동 배출 시간과 분리배출 기준을 확인해 보세요!");
+      const soundOn = document.getElementById("alarmSoundEnabled").checked;
+      triggerAlarmNotification("🔊 테스트 알림: 오늘 군자동 배출 시간과 분리배출 기준을 확인해 보세요!", soundOn);
     });
     document.getElementById("dismissBannerBtn").addEventListener("click", () => {
       document.getElementById("alertBanner").classList.remove("show");
     });
 
+    initTheme();
     renderTodayCard();
     renderQuickChips();
     renderSearchResults();
     loadAlarmSettings();
-    setInterval(checkAlarmSchedule, 20000);
+    setInterval(checkAlarmSchedule, 15000);
   </script>
 </body>
 </html>
