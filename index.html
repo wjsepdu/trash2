@@ -132,7 +132,6 @@
       cursor: pointer;
       color: var(--text);
     }
-    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .item-result {
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -215,7 +214,7 @@
         <button type="button" class="btn" id="askAiBtn">AI 질문</button>
       </div>
       <div class="ai-box" id="aiAnswerBox">
-        품목을 검색하거나 질문을 입력하면 오늘 군자동 배출 기준에 맞춘 안내를 보여줍니다.
+        품목을 검색하거나 질문을 입력하면 선택한 요일의 군자동 배출 기준에 맞춘 안내를 보여줍니다.
       </div>
     </section>
 
@@ -294,32 +293,45 @@
 
     let lastTriggeredMinuteKey = "";
 
-    function getActiveDay() {
+    // 선택한 요일에 맞춰 이번 주(월~일) 실제 날짜 계산
+    function getTargetDateAndDay() {
       const sel = document.getElementById("daySelect").value;
-      if (sel !== "오늘") return sel;
-      return DAYS[new Date().getDay()];
+      const now = new Date();
+      const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      if (sel === "오늘") {
+        return { dateObj: targetDate, day: DAYS[targetDate.getDay()], isToday: true };
+      }
+
+      // 월(0) ~ 일(6) 인덱스로 변환해 이번 주 월요일 기준 날짜 계산
+      const todayMonIdx = (targetDate.getDay() + 6) % 7;
+      const selectedMonIdx = ORDERED_DAYS.indexOf(sel);
+      const diff = selectedMonIdx - todayMonIdx;
+      targetDate.setDate(targetDate.getDate() + diff);
+
+      return { dateObj: targetDate, day: sel, isToday: diff === 0 };
     }
 
     function getScheduleSnapshot() {
-      const day = getActiveDay();
-      const now = new Date();
-      const dateText = `${now.getMonth() + 1}월 ${now.getDate()}일 (${day}요일)`;
+      const { dateObj, day, isToday } = getTargetDateAndDay();
+      const dateText = `${dateObj.getMonth() + 1}월 ${dateObj.getDate()}일 (${day}요일)`;
       const rows = GUNJA_CONFIG.categories.map((cat) => ({
         ...cat,
         canEmit: cat.days.includes(day),
         daysText: cat.days.join(", ")
       }));
-      return { day, dateText, rows };
+      return { day, dateText, isToday, rows };
     }
 
     // 1순위 렌더링
     function renderTodayCard() {
-      const { dateText, rows } = getScheduleSnapshot();
+      const { day, dateText, isToday, rows } = getScheduleSnapshot();
       document.getElementById("dateBadge").textContent = `${GUNJA_CONFIG.dong} · ${dateText}`;
 
       const okCount = rows.filter((r) => r.canEmit).length;
+      const prefix = isToday ? "오늘은" : `${day}요일은`;
       document.getElementById("todayHeadline").textContent =
-        okCount > 0 ? `오늘은 ${okCount}개 품목 배출 가능` : "오늘은 배출일이 아닙니다";
+        okCount > 0 ? `${prefix} ${okCount}개 품목 배출 가능` : `${prefix} 배출일이 아닙니다`;
 
       document.getElementById("emitList").innerHTML = rows
         .map(
@@ -354,7 +366,7 @@
 
     function renderSearchResults() {
       const query = document.getElementById("searchInput").value.trim().toLowerCase();
-      const { rows } = getScheduleSnapshot();
+      const { day, isToday, rows } = getScheduleSnapshot();
       const container = document.getElementById("searchResults");
 
       const matches = query
@@ -373,10 +385,11 @@
         return;
       }
 
+      const dayPrefix = isToday ? "오늘" : `${day}요일`;
       container.innerHTML = matches
         .map((item) => {
           const matchedCat = rows.find((r) => r.name === item.category);
-          const statusLabel = matchedCat ? (matchedCat.canEmit ? "오늘 배출 가능" : "오늘 배출 불가") : "기준 확인";
+          const statusLabel = matchedCat ? (matchedCat.canEmit ? `${dayPrefix} 배출 가능` : `${dayPrefix} 배출 불가`) : "기준 확인";
           const badgeClass = matchedCat ? (matchedCat.canEmit ? "ok" : "no") : "ok";
           return `
             <div class="item-result">
@@ -396,7 +409,9 @@
       const box = document.getElementById("aiAnswerBox");
       const searchText = document.getElementById("searchInput").value.trim();
       const questionInput = document.getElementById("aiQuestionInput");
-      const question = questionInput.value.trim() || (searchText ? `"${searchText}" 분리배출 방법과 오늘 배출 가능 여부를 알려줘.` : "오늘 자취생 쓰레기 배출 주의사항을 3줄로 알려줘.");
+      const question =
+        questionInput.value.trim() ||
+        (searchText ? `"${searchText}" 분리배출 방법과 해당 요일 배출 가능 여부를 알려줘.` : "자취생 쓰레기 배출 주의사항을 3줄로 알려줘.");
 
       const { day, rows } = getScheduleSnapshot();
 
